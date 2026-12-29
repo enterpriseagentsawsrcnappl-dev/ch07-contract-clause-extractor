@@ -15,8 +15,8 @@ class Settings(BaseSettings):
     guardrail_id: str | None = None          # Bedrock Guardrail id; None: no guardrail call
     input_price_per_1k: float = 0.0008       # illustrative price in USD per 1,000 input tokens
     output_price_per_1k: float = 0.004       # illustrative price in USD per 1,000 output tokens
-    budget_per_contract_usd: float = 0.05    # PRD: cost per contract is under the set budget
-    renewal_alert_days: int = 90             # PRD: alert 90 days before a renewal date
+    budget_per_contract_usd: float = 0.05    # Requirement: cost per contract is under the set budget
+    renewal_alert_days: int = 90             # Requirement: alert 90 days before a renewal date
 
 
 @lru_cache

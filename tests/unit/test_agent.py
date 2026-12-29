@@ -35,7 +35,7 @@ def _f1(store_truth):
 
 
 def test_clause_extraction_f1_is_at_least_0_85_on_40_labelled_contracts():
-    # PRD acceptance: F1 of at least 0.85 on 40 labelled contracts (synthetic, written for this project).
+    # Acceptance: F1 of at least 0.85 on 40 labelled contracts (synthetic, written for this project).
     model = OfflineModel()
     pairs = []
     for item in labelled_contracts(40):

@@ -5,9 +5,56 @@ Each value carries the page it came from. A clause with no page reference, or wi
 marked uncertain and never guessed. Each clause is compared with a standard clause library, every model call is
 logged with model id, tokens and cost, and renewals inside 90 days raise an alert. The agent gives no legal advice.
 
-PRD: [PRD-CH07-CONTRACT-CLAUSE-EXTRACTOR](../../../PRDs/PRD-CH07-CONTRACT-CLAUSE-EXTRACTOR.md)
-
 Contracts are synthetic. No personal data is used.
+
+## Architecture and flow diagrams
+
+Full diagrams, each with a short description, are in `docs/`: [architecture](docs/architecture.md), [request flow](docs/request-flow.md), [agentic flow](docs/agentic-flow.md), [MCP and agent invocations](docs/mcp-agent-invocations.md).
+
+```mermaid
+flowchart LR
+  API["REST API app/main.py"] --> Extractor["ClauseExtractor app/agent.py"]
+  MCP["MCP server app/mcp_server.py"] --> Extractor
+  Extractor --> Tools["app/tools.py"]
+  Tools --> Store["app/store.py Store"]
+  Extractor --> Model["app/llm.py ExtractionModel"]
+```
+
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant API as app/main.py
+  participant A as ClauseExtractor
+  C->>API: POST /v1/contracts/{id}/extract with X-Account-Id
+  API->>A: run(org_id, contract_id)
+  A-->>API: registered, denied or failed
+  API-->>C: ExtractOut
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> ReadContract
+  ReadContract --> FindClauses: contract found
+  ReadContract --> Denied: not in organisation
+  FindClauses --> Validate
+  Validate --> CheckStandard
+  CheckStandard --> RecordRegister
+  RecordRegister --> LogInvocation
+  LogInvocation --> Registered
+  Registered --> [*]
+  Denied --> [*]
+```
+
+```mermaid
+sequenceDiagram
+  participant H as MCP host
+  participant MCP as app/mcp_server.py
+  participant A as ClauseExtractor
+  H->>MCP: contract.extract(org_id, contract_id)
+  MCP->>A: run, each tool checked against TOOL_PERMISSIONS
+  A-->>MCP: status and trace
+  MCP-->>H: result
+```
 
 ## Architecture
 

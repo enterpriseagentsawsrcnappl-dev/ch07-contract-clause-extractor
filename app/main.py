@@ -27,7 +27,7 @@ app = FastAPI(
     version="0.1.0",
     description="Extracts 12 clause types from one contract at a time into a structured register with page "
                 "references, marks uncertain clauses, compares them with the standard library, logs model usage "
-                "and cost, and alerts 90 days before renewal. PRD: PRD-CH07-CONTRACT-CLAUSE-EXTRACTOR.",
+                "and cost, and alerts 90 days before renewal.",
 )
 
 
