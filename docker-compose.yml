@@ -1,0 +1,24 @@
+# Local stack: the API plus PostgreSQL 16 with pgvector (local-only demo password).
+# Run: docker compose up --build   then open http://localhost:19007/docs
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: contracts
+      POSTGRES_PASSWORD: contracts-local
+      POSTGRES_DB: contracts
+    ports: ["25007:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U contracts -d contracts"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      CONTRACT_DATABASE_URL: postgresql://contracts:contracts-local@postgres:5432/contracts
+      CONTRACT_MODEL_PROVIDER: offline
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports: ["19007:8000"]
